@@ -23,10 +23,10 @@ import asyncio
 import logging
 from typing import Any
 
-import orjson
 import websockets
 from websockets.asyncio.server import ServerConnection, serve
 
+from selfhswarm import jsonio
 from selfhswarm.hlc import HLC, HLCClock
 from selfhswarm.models import BusMessage, BusMessageType, Mutation
 
@@ -59,7 +59,7 @@ class RNABroker:
         node_id: str | None = None
         try:
             async for raw in ws:
-                msg = BusMessage.model_validate(orjson.loads(raw))
+                msg = BusMessage.model_validate(jsonio.loads(raw))
                 node_id = msg.node_id
 
                 if msg.type == BusMessageType.HELLO:
@@ -96,7 +96,7 @@ class RNABroker:
             node_id="broker",
             payload={"mutations": [m.model_dump() for m in delta]},
         )
-        await ws.send(orjson.dumps(response.model_dump()).decode())
+        await ws.send(jsonio.dumps(response.model_dump()).decode())
         log.debug("Sent delta of %d mutations to %s", len(delta), node_id)
 
     async def _on_push(self, ws: ServerConnection, msg: BusMessage) -> None:
@@ -125,7 +125,7 @@ class RNABroker:
             node_id="broker",
             payload={"mutation": mut.model_dump()},
         )
-        broadcast_bytes = orjson.dumps(broadcast.model_dump()).decode()
+        broadcast_bytes = jsonio.dumps(broadcast.model_dump()).decode()
         dead_nodes = []
         for nid, conn in self._connections.items():
             if nid == node_id:
@@ -185,10 +185,10 @@ class RNAClient:
             node_id=self.node_id,
             payload={"hlc": current_hlc.to_dict()},
         )
-        await ws.send(orjson.dumps(msg.model_dump()).decode())
+        await ws.send(jsonio.dumps(msg.model_dump()).decode())
 
     async def _dispatch(self, raw: str | bytes) -> None:
-        msg = BusMessage.model_validate(orjson.loads(raw))
+        msg = BusMessage.model_validate(jsonio.loads(raw))
 
         if msg.type == BusMessageType.DELTA:
             mutations = [
@@ -218,7 +218,7 @@ class RNAClient:
             payload={"mutation": mutation.model_dump()},
         )
         try:
-            await self._ws.send(orjson.dumps(msg.model_dump()).decode())
+            await self._ws.send(jsonio.dumps(msg.model_dump()).decode())
         except Exception as exc:
             log.warning("Failed to push mutation to broker: %s", exc)
 

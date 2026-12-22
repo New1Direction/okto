@@ -354,8 +354,7 @@ def fabricate(
     output: str | None,
 ) -> None:
     """Generate a synthetic camouflage session for chaos testing."""
-    import orjson
-
+    from selfhswarm import jsonio
     from selfhswarm.camouflage.fabricator import Fabricator
     from selfhswarm.hlc import HLCClock
     from selfhswarm.models import AgentClient, ScenarioType, Session
@@ -366,7 +365,7 @@ def fabricate(
 
     seed: Session | None = None
     if seed_session:
-        data = orjson.loads(pathlib.Path(seed_session).read_bytes())
+        data = jsonio.loads(pathlib.Path(seed_session).read_bytes())
         seed = Session.model_validate(data)
 
     result = fab.fabricate(
@@ -375,7 +374,7 @@ def fabricate(
         seed=seed,
     )
 
-    out_bytes = orjson.dumps(result.model_dump(), option=orjson.OPT_INDENT_2)
+    out_bytes = jsonio.dumps(result.model_dump(), indent=2)
     if output:
         pathlib.Path(output).write_bytes(out_bytes)
         console.print(f"[green]✓[/green] Camouflage session written to {output}")

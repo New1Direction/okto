@@ -40,9 +40,9 @@ import time
 import uuid
 from typing import TYPE_CHECKING
 
-import orjson
 from aiohttp import ClientSession, TCPConnector
 
+from selfhswarm import jsonio
 from selfhswarm.hlc import HLCClock
 from selfhswarm.models import (
     AgentClient,
@@ -764,7 +764,7 @@ class SelfHSwarmProxy:
         await loop.run_in_executor(
             None,
             path.write_bytes,
-            orjson.dumps(session.model_dump()),
+            jsonio.dumps(session.model_dump()),
         )
 
     async def _emit(self, event: LiveEvent) -> None:
@@ -782,7 +782,7 @@ def _try_parse_json(body: bytes) -> dict | None:
     if not body:
         return None
     try:
-        return orjson.loads(body)
+        return jsonio.loads(body)
     except Exception:
         return None
 

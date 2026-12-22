@@ -24,7 +24,6 @@ dependencies = [
     "backports-zstd>=1.0; python_version < '3.14'",
     # Layer 2: camouflage + data
     "pydantic>=2.0",
-    "orjson>=3.9",
     # Layer 3: RNA bus
     "websockets>=12.0",
     # Viewer

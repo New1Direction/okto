@@ -17,12 +17,12 @@ import asyncio
 import logging
 import pathlib
 
-import orjson
 import uvicorn
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
+from selfhswarm import jsonio
 from selfhswarm.models import ReplayResult, Session
 from selfhswarm.replay import replay_session as run_replay
 from selfhswarm.viewer.events import EventBus
@@ -75,7 +75,7 @@ def create_app(
         results = []
         for p in sorted(session_path.glob("*.jsonl"), reverse=True)[:100]:
             try:
-                data = orjson.loads(p.read_bytes())
+                data = jsonio.loads(p.read_bytes())
                 s = Session.model_validate(data)
                 results.append(_session_summary(s))
             except Exception as exc:
@@ -89,7 +89,7 @@ def create_app(
         if not p.exists():
             raise HTTPException(status_code=404, detail="Session not found")
         try:
-            data = orjson.loads(p.read_bytes())
+            data = jsonio.loads(p.read_bytes())
             return data
         except Exception as exc:
             raise HTTPException(status_code=500, detail=str(exc))
@@ -106,7 +106,7 @@ def create_app(
         if not p.exists():
             raise HTTPException(status_code=404, detail="Session not found")
 
-        session = Session.model_validate(orjson.loads(p.read_bytes()))
+        session = Session.model_validate(jsonio.loads(p.read_bytes()))
         mutations = (
             ledger.genome.for_client(session.client) if ledger else []
         )

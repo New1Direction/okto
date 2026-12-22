@@ -14,10 +14,10 @@ import asyncio
 import json
 import pathlib
 
-import orjson
 import pytest
 from fastapi.testclient import TestClient
 
+from selfhswarm import jsonio
 from selfhswarm.hlc import HLCClock
 from selfhswarm.models import (
     AgentClient,
@@ -74,7 +74,7 @@ def sample_session(tmp_path: pathlib.Path) -> tuple[Session, pathlib.Path]:
 
     # Persist to tmp dir
     p = tmp_path / f"{session.id}.jsonl"
-    p.write_bytes(orjson.dumps(session.model_dump()))
+    p.write_bytes(jsonio.dumps(session.model_dump()))
     return session, p
 
 
@@ -221,7 +221,7 @@ class TestRestEndpoints:
         session, _ = sample_session
         # Copy to the app's session_dir
         p = pathlib.Path(tmp_session_dir) / f"{session.id}.jsonl"
-        p.write_bytes(orjson.dumps(session.model_dump()))
+        p.write_bytes(jsonio.dumps(session.model_dump()))
 
         app = create_app(bus, tmp_session_dir, "test-node")
         c = TestClient(app)
@@ -239,7 +239,7 @@ class TestRestEndpoints:
     ):
         session, _ = sample_session
         p = pathlib.Path(tmp_session_dir) / f"{session.id}.jsonl"
-        p.write_bytes(orjson.dumps(session.model_dump()))
+        p.write_bytes(jsonio.dumps(session.model_dump()))
 
         app = create_app(bus, tmp_session_dir, "test-node")
         c = TestClient(app)
@@ -270,7 +270,7 @@ class TestRestEndpoints:
         """Replay should detect the anomaly and apply the genome mutation."""
         session, _ = sample_session
         p = pathlib.Path(tmp_session_dir) / f"{session.id}.jsonl"
-        p.write_bytes(orjson.dumps(session.model_dump()))
+        p.write_bytes(jsonio.dumps(session.model_dump()))
 
         app = create_app(bus, tmp_session_dir, "test-node")
         c = TestClient(app)

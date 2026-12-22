@@ -35,8 +35,7 @@ import secrets
 from collections.abc import Iterable
 from typing import Any
 
-import orjson
-
+from selfhswarm import jsonio
 from selfhswarm.models import AgentClient, Mutation, MutationScope, Session
 from selfhswarm.proxy.state_machine import _anomaly_label
 
@@ -496,8 +495,8 @@ def _bytes_canaries(data: bytes) -> Iterable[str]:
         payload = line[5:].strip() if line.startswith("data:") else line
         yield payload
         try:
-            yield from _string_leaves(orjson.loads(payload))
-        except orjson.JSONDecodeError:
+            yield from _string_leaves(jsonio.loads(payload))
+        except ValueError:
             pass
 
 
@@ -601,7 +600,7 @@ def guard(
     errors: list[str] = []
     for record in records:
         errors.extend(check_structure(record))
-        line = orjson.dumps(record).decode("utf-8")
+        line = jsonio.dumps(record).decode("utf-8")
         errors.extend(f"seq {record.get('seq_id')}: {e}" for e in _check_line(line, index))
         lines.append(line.encode("utf-8") + b"\n")
     if errors:

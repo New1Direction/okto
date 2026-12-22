@@ -1,7 +1,7 @@
 """
 Core data models for Okto.
 
-All models are Pydantic v2 with orjson-backed serialisation for
+All models are Pydantic v2 serialised through selfhswarm.jsonio for
 high-throughput streaming scenarios.
 """
 
