@@ -5,8 +5,7 @@ from __future__ import annotations
 import pathlib
 import sys
 
-import orjson
-
+from selfhswarm import jsonio
 from selfhswarm.hlc import HLCClock
 from selfhswarm.korg import Capture, Fingerprinter, export_capture, load_or_create_chain_key
 from selfhswarm.models import (
@@ -48,7 +47,7 @@ def main(out: pathlib.Path) -> None:
             turn.stream_chunks.append(sm.process_chunk(raw, MutationScope.STREAM_CHUNK)[1])
         session.turns.append(turn)
 
-    capture = Capture(session=session, source_bytes=orjson.dumps(session.model_dump()))
+    capture = Capture(session=session, source_bytes=jsonio.dumps(session.model_dump()))
     fp = Fingerprinter.load_or_create(out / "fingerprint.key")
     chain_key = load_or_create_chain_key(out / "chain.key")
     (out / "plain.korg.jsonl").write_bytes(export_capture(capture, fp, derived))

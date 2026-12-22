@@ -17,8 +17,7 @@ import random
 import uuid
 from typing import Any
 
-import orjson
-
+from selfhswarm import jsonio
 from selfhswarm.hlc import HLCClock
 from selfhswarm.models import (
     AgentClient,
@@ -52,7 +51,7 @@ def _scenario_hallucinated_tool(turn: Turn) -> Turn:
     # Overwrite the last stream chunk with the bad payload
     chunk = StreamChunk(
         index=len(turn.stream_chunks),
-        raw_hex=f"data: {orjson.dumps(bad_result).decode()}\n\n".encode().hex(),
+        raw_hex=f"data: {jsonio.dumps(bad_result).decode()}\n\n".encode().hex(),
         anomalous=True,
     )
     return turn.model_copy(update={"stream_chunks": turn.stream_chunks + [chunk]})
@@ -106,7 +105,7 @@ def _scenario_provider_model_swap(turn: Turn, new_model: str = "claude-opus-5-0"
             "stream_chunks": [
                 StreamChunk(
                     index=0,
-                    raw_hex=orjson.dumps(
+                    raw_hex=jsonio.dumps(
                         {
                             "type": "message_start",
                             "message": {
@@ -143,7 +142,7 @@ def _scenario_reflection_loop(turn: Turn, previous_output: str = "") -> Turn:
     }
     chunk = StreamChunk(
         index=0,
-        raw_hex=f"data: {orjson.dumps(reflected_msg).decode()}\n\n".encode().hex(),
+        raw_hex=f"data: {jsonio.dumps(reflected_msg).decode()}\n\n".encode().hex(),
         anomalous=True,
     )
     return turn.model_copy(
@@ -176,7 +175,7 @@ def _scenario_iam_constraint_hallucination(turn: Turn) -> Turn:
     }
     chunk = StreamChunk(
         index=0,
-        raw_hex=f"data: {orjson.dumps(iam_error).decode()}\n\n".encode().hex(),
+        raw_hex=f"data: {jsonio.dumps(iam_error).decode()}\n\n".encode().hex(),
         anomalous=False,
     )
     return turn.model_copy(update={"stream_chunks": [chunk]})

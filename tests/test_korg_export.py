@@ -14,10 +14,10 @@ import json
 import pathlib
 import urllib.parse
 
-import orjson
 import pytest
 from click.testing import CliRunner
 
+from selfhswarm import jsonio
 from selfhswarm.camouflage.fabricator import Fabricator
 from selfhswarm.cli import main
 from selfhswarm.hlc import HLCClock
@@ -135,7 +135,7 @@ def _secret_capture() -> tuple[Capture, list[Mutation]]:
         turn.anomalies_detected = sum(c.anomalous for c in turn.stream_chunks)
         turns.append(turn)
     session.turns = turns
-    raw_bytes = orjson.dumps(session.model_dump())
+    raw_bytes = jsonio.dumps(session.model_dump())
     return Capture(session=session, source_bytes=raw_bytes), derived
 
 
@@ -493,7 +493,7 @@ class TestKorgCli:
         sessions.mkdir()
         (sessions / f"{capture.session.id}.jsonl").write_bytes(capture.source_bytes)
         genome = tmp_path / "genome.jsonl"
-        genome.write_bytes(b"".join(orjson.dumps(m.model_dump()) + b"\n" for m in derived))
+        genome.write_bytes(b"".join(jsonio.dumps(m.model_dump()) + b"\n" for m in derived))
         return sessions, genome
 
     def test_export_by_id_then_verify(self, tmp_path):
@@ -530,7 +530,7 @@ class TestKorgCli:
         # A payload string identical to an exported value trips the canary scan.
         capture.session.turns[0].request_body["note"] = "okto-state-machine"
         src = tmp_path / "s.jsonl"
-        src.write_bytes(orjson.dumps(capture.session.model_dump()))
+        src.write_bytes(jsonio.dumps(capture.session.model_dump()))
         out = tmp_path / "out.jsonl"
         result = CliRunner().invoke(main, [
             "korg", "export", str(src), "--genome", str(tmp_path / "none.jsonl"),
@@ -545,7 +545,7 @@ class TestKorgCli:
             ScenarioType.STREAM_MID_TRUNCATION, AgentClient.CLAUDE
         )
         src = tmp_path / "chaos.json"
-        src.write_bytes(orjson.dumps(camo.model_dump()))
+        src.write_bytes(jsonio.dumps(camo.model_dump()))
         capture = load_capture(src)
         data = export_capture(capture, Fingerprinter(KEY), [])
         root = _events(data)[0]["event"]["result"]
@@ -558,7 +558,7 @@ class TestKorgCli:
         blocked.session.id = "b10cced0-0000-4000-8000-000000000000"
         blocked.session.turns[0].request_body["note"] = "okto-state-machine"
         (sessions / f"{blocked.session.id}.jsonl").write_bytes(
-            orjson.dumps(blocked.session.model_dump())
+            jsonio.dumps(blocked.session.model_dump())
         )
         out_dir = tmp_path / "exports"
         key = tmp_path / "k.key"

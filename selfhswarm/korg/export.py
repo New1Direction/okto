@@ -30,9 +30,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
-import orjson
-
-from selfhswarm import __version__
+from selfhswarm import __version__, jsonio
 from selfhswarm.models import CamouflageSession, Genome, Mutation, Session
 from selfhswarm.replay import replay_session
 
@@ -64,7 +62,7 @@ class Capture:
 def load_capture(path: pathlib.Path) -> Capture:
     """Load a proxy session or a ``okto fabricate`` camouflage session."""
     raw = pathlib.Path(path).read_bytes()
-    data = orjson.loads(raw)
+    data = jsonio.loads(raw)
     if isinstance(data, dict) and "scenario" in data and "injected_at" in data:
         camo = CamouflageSession.model_validate(data)
         session = Session(
@@ -151,7 +149,7 @@ def _genome_fingerprint(fp: Fingerprinter, mutations: list[Mutation]) -> str:
     material = sorted(
         [m.id, m.scope.value, m.patch_type, m.pattern_hex, m.patch_hex] for m in mutations
     )
-    return fp(orjson.dumps(material))
+    return fp(jsonio.dumps(material))
 
 
 def build_journal(
@@ -457,8 +455,8 @@ def verify_export(data: bytes, chain_key: bytes | None = None) -> list[str]:
         if not line.strip():
             continue
         try:
-            events.append(orjson.loads(line))
-        except orjson.JSONDecodeError:
+            events.append(jsonio.loads(line))
+        except ValueError:
             errors.append(f"line {n}: not valid JSON")
             continue
         errors.extend(

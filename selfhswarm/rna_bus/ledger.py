@@ -20,8 +20,7 @@ import logging
 import pathlib
 from collections.abc import Callable
 
-import orjson
-
+from selfhswarm import jsonio
 from selfhswarm.models import Genome, Mutation
 
 log = logging.getLogger(__name__)
@@ -75,7 +74,7 @@ class GenomeLedger:
                 if not line:
                     continue
                 try:
-                    data = orjson.loads(line)
+                    data = jsonio.loads(line)
                     mut = Mutation.model_validate(data)
                     genome = genome.apply(mut)
                     mutations_loaded += 1
@@ -153,4 +152,4 @@ class GenomeLedger:
 
     def _write_mutation_sync(self, mutation: Mutation) -> None:
         with self._path.open("ab") as f:
-            f.write(orjson.dumps(mutation.model_dump()) + b"\n")
+            f.write(jsonio.dumps(mutation.model_dump()) + b"\n")

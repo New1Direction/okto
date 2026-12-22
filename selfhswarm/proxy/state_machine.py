@@ -36,7 +36,7 @@ def _sse_prefix_check(chunk: bytes) -> str | None:
 
 def _json_parse_check(chunk: bytes) -> str | None:
     """data: {...} lines must contain valid JSON after the prefix."""
-    import orjson
+    from selfhswarm import jsonio
 
     stripped = chunk.strip()
     if not stripped.startswith(b"data:"):
@@ -45,7 +45,7 @@ def _json_parse_check(chunk: bytes) -> str | None:
     if payload == b"[DONE]":
         return None
     try:
-        orjson.loads(payload)
+        jsonio.loads(payload)
         return None
     except Exception:
         return f"JSON parse failure in SSE data line: {payload[:120]!r}"
